@@ -29,7 +29,7 @@ const initDB = async()=>{
                 name VARCHAR(255),
                 email VARCHAR(255) UNIQUE NOT NULL,
                 password VARCHAR(255) NOT NULL,
-                role VARCHAR(20) DEFAULT 'user', 
+                role VARCHAR(20) DEFAULT 'attendee', 
 
                 created_at TIMESTAMP DEFAULT NOW(),
                 updated_at TIMESTAMP DEFAULT NOW()
@@ -54,22 +54,60 @@ app.get("/", (req : Request, res: Response) => {
 });
 
 app.post("/api/v1/users", async(req : Request, res: Response)=>{
-    // console.log(req.body);
-    const {name, email, role , password} = req.body;
-    console.log(role);
+    try {
+      // console.log(req.body);
+      const { name, email, role, password } = req.body;
+      console.log(role);
 
-    const result = await pool.query(`
+      const result = await pool.query(
+        `
       
       INSERT INTO users(name, email, password, role) VALUES
-      ($1, $2, $3, COALESCE($4, 'user')) RETURNING *
-      `, [name, email, password, role])
+      ($1, $2, $3, COALESCE($4, 'attendee')) RETURNING *
+      `,
+        [name, email, password, role],
+      );
 
-    res.status(200).json({
-      success: true,
-      message: "This is a test api",
-      data: { name, email, role },
-    });
+      console.log(result);
+
+      res.status(201).json({
+        success: true,
+        message: "User Created Successfully!!",
+        data: result.rows[0],
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error?.message,
+        error: error,
+      });
+    }
 })
+
+app.get("/api/v1/users", async(req : Request, res: Response)=>{
+  try {
+
+    const result = await pool.query(`
+      SELECT * FROM users
+
+      `);
+      // console.log(result);
+      res.status(201).json({
+        success: true,
+        message: "Users Retrived Successfully!!",
+        data: result.rows,
+      });
+    
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+});
+
+
 
 app.listen(port, () => {
   console.log(`EventHive listening on port ${port}`);
