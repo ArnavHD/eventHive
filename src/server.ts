@@ -1,22 +1,24 @@
+
 import express, { Application, Request, Response } from "express";
 import dns from "node:dns";
+import { get } from "node:http";
 import net from "node:net";
-import { Pool } from "pg";
+import { Pool, Result } from "pg";
+import config from "../config";
 
 
 dns.setDefaultResultOrder("ipv4first");
 net.setDefaultAutoSelectFamily(false);
 
 const app: Application = express();
-const port = 5000;
+
 
 app.use(express.json());
 app.use(express.text());
 app.use(express.urlencoded({extended: true}));
 
 const pool = new Pool({
-  connectionString:
-    "postgresql://neondb_owner:npg_laLND1EgTSk5@ep-nameless-waterfall-biimo0p3.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=false&channel_binding=require",
+  connectionString: config.connection_string,
 });
 // console.log(pool);
 
@@ -92,7 +94,7 @@ app.get("/api/v1/users", async(req : Request, res: Response)=>{
 
       `);
       // console.log(result);
-      res.status(201).json({
+      res.status(200).json({
         success: true,
         message: "Users Retrived Successfully!!",
         data: result.rows,
@@ -107,8 +109,111 @@ app.get("/api/v1/users", async(req : Request, res: Response)=>{
   }
 });
 
+app.get("/api/v1/users/:id", async(req : Request, res: Response)=>{
+  try {
+    const {id} = req.params;
 
+    const result = await pool.query(`
+      SELECT * FROM users where id=$1
+      `,[id]);
+      // console.log(result);
 
-app.listen(port, () => {
-  console.log(`EventHive listening on port ${port}`);
+      if (result.rowCount === 0) {
+        res.status(404).json({
+          success: false,
+          message: "User not found..",
+        });
+        return;
+      }
+      res.status(200).json({
+        success: true,
+        message: "User Retrived Successfully!!",
+        data: result.rows[0],
+      });
+    
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+})
+
+app.put("/api/v1/users/:id", async(req: Request, res: Response)=>{
+  try {
+
+    const {id} = req.params;
+    const {name, password} = req.body;
+
+    const result = await pool.query(
+      `
+      
+      UPDATE users 
+      SET
+      name = COALESCE($1, name),
+      password = COALESCE($2, password),
+      updated_at = NOW()
+
+      WHERE id=$3 RETURNING *
+      `,
+      [name ?? null, password ?? null, id],
+    );
+
+      if (result.rowCount === 0) {
+        res.status(404).json({
+          success: false,
+          message: "User not found..",
+        });
+        return;
+      }
+
+      res.status(200).json({
+        success: true,
+        message: "User Updated Successfully!!",
+        data: result.rows[0],
+      });
+
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+})
+
+app.delete("/api/v1/users/:id", async(req: Request, res: Response)=>{
+  try {
+    const {id} = req.params;
+    const result = await pool.query(`
+      
+      DELETE FROM users
+      WHERE id=$1
+      
+      `, [id]);
+      
+      if(result.rowCount === 0){
+        res.status(404).json({
+          success: false,
+          message: "User not found..",
+        });
+        return;
+      }
+      res.status(200).json({
+        success: true,
+        message: "User Deleted Successfully..",
+      });
+
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error?.message,
+      error: error,
+    });
+  }
+})
+
+app.listen(config.port, () => {
+  console.log(`EventHive listening on port ${config.port}`);
 });
