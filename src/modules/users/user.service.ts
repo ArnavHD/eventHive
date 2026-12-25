@@ -1,21 +1,27 @@
 import { pool } from "../../db";
 import { IUser } from "./user.interfase";
+import bcrypt from "bcryptjs";
 
 const createUserIntoDB = async (payload: IUser) => {
   // console.log(req.body);
   const { name, email, role, password } = payload;
-  console.log(role);
+//   console.log(role);
+
+const hashPassword = await bcrypt.hash(password, 10);
+console.log(hashPassword);
 
   const result = await pool.query(
     `
       
       INSERT INTO users(name, email, password, role) VALUES
-      ($1, $2, $3, COALESCE($4, 'attendee')) RETURNING *
+      ($1, $2, $3, COALESCE($4, 'attendee')) RETURNING name, email, role
       `,
-    [name, email, password, role],
+    [name, email, hashPassword, role],
   );
 
 //   console.log(result);
+    delete result.rows[0].password;
+// console.log(result.rows[0].password);
   return result;
 };
 

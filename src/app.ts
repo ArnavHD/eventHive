@@ -4,6 +4,7 @@ import { get } from "node:http";
 import net from "node:net";
 
 import { userRoute } from "./modules/users/user.route";
+import { eventsRoute } from "./modules/events/events.route";
 
 dns.setDefaultResultOrder("ipv4first");
 net.setDefaultAutoSelectFamily(false);
@@ -26,6 +27,8 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 app.use("/api/v1/users", userRoute);
+app.use("/api/v1/events", eventsRoute);
+app.use("/api/v1/auth", )
 
 
 export default app;
