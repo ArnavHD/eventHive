@@ -22,6 +22,28 @@ export const initDB = async () => {
             );
 
             `);
+
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS events(
+        id SERIAL PRIMARY KEY,
+        organizer_id INT NOT NULL REFERENCES users(id) ON DELETE
+        CASCADE,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL,
+        category TEXT NOT NULL,
+        date TIMESTAMP NOT NULL,
+        location VARCHAR(255) NOT NULL,
+        total_seats INT NOT NULL CHECK (total_seats > 0),
+        available_seats INT NOT NULL CHECK(
+            available_seats >= 0 AND available_seats <= total_seats
+        ),
+        price DECIMAL(10, 2) NOT NULL DEFAULT 0 CHECK (price >= 0),
+
+        created_at TIMESTAMP DEFAULT NOW(),
+        updated_at TIMESTAMP DEFAULT NOW()
+        )
+        
+        `);
     console.log("Database Connected NOW!!");
   } catch (error) {
     console.log(error);
