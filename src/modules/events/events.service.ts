@@ -146,7 +146,12 @@ const updateEventIntoDB = async (
 
 
 const deleteEventFromDB = async(id: string)=>{
+    const result = await pool.query(`
+        DELETE FROM events
+        WHERE id=$1
+        `,[id]);
 
+    return result;
 }
 
 export const eventService = {
@@ -154,4 +159,5 @@ export const eventService = {
   getAllEventsIntoDB,
   getSingleEventFromDB,
   updateEventIntoDB,
+  deleteEventFromDB
 };

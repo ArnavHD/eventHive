@@ -22,7 +22,7 @@ import { eventService } from "./events.service";
 
 const createEvent = async (req: Request, res: Response) => {
   try {
-    const organizer_id = 1; // TODO: Replace with authenticated user ID
+    const organizer_id = 5; // TODO: Replace with authenticated user ID
 
     const result = await eventService.createEventIntoDB(req.body, organizer_id);
 
@@ -170,9 +170,26 @@ const deleteEvent = async(req: Request, res: Response)=>{
     try {
         const {id} = req.params;
 
-        const result = await eventService.
-    } catch (error) {
-        
+        const result = await eventService.deleteEventFromDB(id as string);
+
+        if (result.rowCount === 0) {
+          res.status(404).json({
+            success: false,
+            message: "Event not found..",
+          });
+          return;
+        }
+
+        res.status(200).json({
+          success: true,
+          message: "Event Deleted Successfully..",
+        });
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error?.message,
+        error: error,
+      });
     }
 }
 
