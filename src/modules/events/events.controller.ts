@@ -22,7 +22,7 @@ import { eventService } from "./events.service";
 
 const createEvent = async (req: Request, res: Response) => {
   try {
-    const organizer_id = 5; // TODO: Replace with authenticated user ID
+    const organizer_id = req.user!.id; // TODO: Replace with authenticated user ID
 
     const result = await eventService.createEventIntoDB(req.body, organizer_id);
 
@@ -113,6 +113,26 @@ const getSingleEvent = async (req: Request, res: Response) => {
 const updateEvents = async(req: Request, res: Response)=>{
     try {
       const { id } = req.params;
+      const organizer_id = req.user!.id;
+
+      const event = await eventService.getSingleEventFromDB(id as string);
+
+      if (event.rowCount === 0) {
+        res.status(404).json({
+          success: false,
+          message: "Event not found",
+        });
+        return;
+      }
+
+      if (event.rows[0].organizer_id !== organizer_id) {
+        res.status(403).json({
+          success: false,
+          message: "Forbidden Access",
+        });
+        return;
+      }
+
 
       const {
         title,
@@ -144,9 +164,8 @@ const updateEvents = async(req: Request, res: Response)=>{
         req.body,
         id as string,
       );
-
       if (result.rowCount === 0) {
-        res.status(400).json({
+        res.status(404).json({
           success: false,
           message: "Event not found",
         });
@@ -169,13 +188,32 @@ const updateEvents = async(req: Request, res: Response)=>{
 const deleteEvent = async(req: Request, res: Response)=>{
     try {
         const {id} = req.params;
+        const organizer_id = req.user!.id;
+
+        const event = await eventService.getSingleEventFromDB(id as string);
+
+        if (event.rowCount === 0) {
+          res.status(404).json({
+            success: false,
+            message: "Event not found",
+          });
+          return;
+        }
+
+        if (event.rows[0].organizer_id !== organizer_id) {
+          res.status(403).json({
+            success: false,
+            message: "Forbidden Access",
+          });
+          return;
+        }
 
         const result = await eventService.deleteEventFromDB(id as string);
 
         if (result.rowCount === 0) {
           res.status(404).json({
             success: false,
-            message: "Event not found..",
+            message: "Event not found",
           });
           return;
         }

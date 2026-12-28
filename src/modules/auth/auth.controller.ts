@@ -7,7 +7,7 @@ const loginUser = async(req: Request, res: Response)=>{
         const result = await authService.loginUserIntoDB(req.body);
         res.status(200).json({
           success: true,
-          message: "User registered successfully",
+          message: "User logged in successfully",
           data: result,
         });
     } catch (error: any) {

@@ -87,12 +87,29 @@ const createEventIntoDB = async (payload: Ievent, organizer_id: number) => {
     ],
   );
 
+//   retrieving the organizer information
+  const organizer = await pool.query(`
+    SELECT id, name, email
+    FROM users 
+    WHERE id=$1
+    `,[organizer_id])
+
+    result.rows[0].organizer = organizer.rows[0];
+
   return result;
 };
 
 const getAllEventsIntoDB = async()=>{
     const result = await pool.query(`
-        SELECT * FROM events
+        SELECT 
+        events.*,
+        json_build_object(
+            'id', users.id,
+            'name', users.name,
+            'email', users.email
+        ) AS organizer
+         FROM events
+         JOIN users ON events.organizer_id = users.id
         `,);
 
     return result;
@@ -100,7 +117,16 @@ const getAllEventsIntoDB = async()=>{
 
 const getSingleEventFromDB = async(id: string)=>{
     const result = await pool.query(`
-        SELECT * FROM  events WHERE id=$1
+        SELECT
+        events.*,
+        json_build_object(
+            'id', users.id,
+            'name', users.name,
+            'email', users.email
+        ) AS organizer
+         FROM events
+         JOIN users ON events.organizer_id = users.id
+         WHERE events.id = $1
         
         `,[id]);
     return result;

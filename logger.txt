@@ -56,3 +56,93 @@ Method : GET | URL : /api/v1/users | Time : 1798399234412
 Method : GET | URL : /api/v1/users | Time : 1798404325322
 
 Method : GET | URL : /api/v1/users | Time : 1798404652032
+
+Method : GET | URL : /api/v1/users | Time : 1798405159054
+
+Method : POST | URL : /api/v1/users | Time : 1798405409304
+
+Method : POST | URL : /api/v1/users | Time : 1798405546271
+
+Method : POST | URL : /api/v1/users | Time : 1798405568754
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798405989633
+
+Method : POST | URL : /api/v1/users | Time : 1798406517100
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798406540675
+
+Method : GET | URL : /api/v1/users | Time : 1798406561014
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798406614536
+
+Method : GET | URL : /api/v1/users | Time : 1798406643938
+
+Method : POST | URL : /api/v1/users | Time : 1798406748754
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798406771918
+
+Method : GET | URL : /api/v1/users | Time : 1798406876921
+
+Method : POST | URL : /api/v1/events | Time : 1798412960544
+
+Method : POST | URL : /api/v1/users | Time : 1798413016205
+
+Method : POST | URL : /api/v1/events | Time : 1798413045130
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798415719882
+
+Method : POST | URL : /api/v1/events | Time : 1798415769049
+
+Method : GET | URL : /api/v1/events | Time : 1798415791663
+
+Method : GET | URL : /api/v1/events | Time : 1798417830589
+
+Method : GET | URL : /api/v1/events/5 | Time : 1798418624965
+
+Method : GET | URL : /api/v1/events/5 | Time : 1798427450745
+
+Method : GET | URL : /api/v1/users | Time : 1798429828643
+
+Method : PATCH | URL : /api/v1/events/4 | Time : 1798429873651
+
+Method : PATCH | URL : /api/v1/events/5 | Time : 1798429885693
+
+Method : PATCH | URL : /api/v1/events/5 | Time : 1798430157417
+
+Method : POST | URL : /api/v1/users | Time : 1798430221565
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798430241531
+
+Method : POST | URL : /api/v1/events | Time : 1798430384095
+
+Method : PATCH | URL : /api/v1/events/5 | Time : 1798430479608
+
+Method : PATCH | URL : /api/v1/events/5 | Time : 1798430552577
+
+Method : PATCH | URL : /api/v1/events/5 | Time : 1798430888247
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798431004078
+
+Method : GET | URL : /api/v1/events | Time : 1798431024083
+
+Method : PATCH | URL : /api/v1/events/5 | Time : 1798431085999
+
+Method : DELETE | URL : /api/v1/events/1 | Time : 1798431323042
+
+Method : DELETE | URL : /api/v1/events/1 | Time : 1798431347274
+
+Method : DELETE | URL : /api/v1/events/1 | Time : 1798432332532
+
+Method : POST | URL : /api/v1/users | Time : 1798432467242
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798432481889
+
+Method : POST | URL : /api/v1/events | Time : 1798432523229
+
+Method : GET | URL : /api/v1/events/7 | Time : 1798432548635
+
+Method : DELETE | URL : /api/v1/events/1 | Time : 1798432573680
+
+Method : DELETE | URL : /api/v1/events/7 | Time : 1798432584588
+
+Method : GET | URL : /api/v1/events/7 | Time : 1798432594409
