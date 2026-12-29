@@ -15,7 +15,7 @@ const auth = (...roles: Role[]) => {
     // 3. check if user exists
 
     try {
-      const token = req.headers.authorization;
+      let token = req.headers.authorization;
       if (!token) {
         res.status(401).json({
           success: false,
@@ -23,7 +23,11 @@ const auth = (...roles: Role[]) => {
         });
         return;
       }
-    //   console.log(req.headers.authorization);
+      //   console.log(req.headers.authorization);
+
+      if (token.toLowerCase().startsWith("bearer ")) {
+        token = token.slice(7).trim();
+      }
 
       const decode = jwt.verify(
         token as string,
@@ -34,18 +38,18 @@ const auth = (...roles: Role[]) => {
 
       const user = await pool.query(
         `
-        SELECT * FROM users WHERE email=$1
+        SELECT * FROM users WHERE id=$1
         
         `,
-        [decode.email],
+        [decode.id],
       );
 
-      console.log(user.rows[0]);
+      //   console.log(user.rows[0]);
 
       if (user.rowCount === 0) {
-        res.status(404).json({
+        res.status(401).json({
           success: false,
-          message: "User not found",
+          message: "Unauthorized Access",
         });
         return;
       }
@@ -63,13 +67,27 @@ const auth = (...roles: Role[]) => {
       // console.log(req)  req: {body: "", user: ""}
 
       req.user = decode;
-      console.log(req);
+      //   console.log(req);
 
       next();
     } catch (error: any) {
-      res.status(401).json({
+      if (
+        error.name === "JsonWebTokenError" ||
+        error.name === "TokenExpiredError" ||
+        error.name === "NotBeforeError"
+      ) {
+        res.status(401).json({
+          success: false,
+          message: "Unauthorized Access",
+        });
+        return;
+      }
+
+      console.log(error);
+
+      res.status(500).json({
         success: false,
-        message: "Unauthorized Access",
+        message: "Internal Server Error",
       });
     }
   };

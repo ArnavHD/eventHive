@@ -1,6 +1,6 @@
 import express, { Application, Request, Response } from "express";
 import dns from "node:dns";
-import { get } from "node:http";
+
 import net from "node:net";
 
 import { userRoute } from "./modules/users/user.route";

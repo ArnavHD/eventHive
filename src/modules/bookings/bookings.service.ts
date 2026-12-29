@@ -26,7 +26,6 @@ const decreaseAvailableSeats = async (
     event_id: number,
     tickets_booked: number
 ) =>{
-  {
     const result = await pool.query(
       `
         UPDATE events SET
@@ -39,7 +38,6 @@ const decreaseAvailableSeats = async (
     );
 
     return result;
-  }
 }
 
 const getUserBookingsFromDB = async (attendee_id: number) => {

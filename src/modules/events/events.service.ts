@@ -87,33 +87,17 @@ const createEventIntoDB = async (payload: Ievent, organizer_id: number) => {
     ],
   );
 
-//   retrieving the organizer information
-  const organizer = await pool.query(`
-    SELECT id, name, email
-    FROM users 
-    WHERE id=$1
-    `,[organizer_id])
-
-    result.rows[0].organizer = organizer.rows[0];
-
   return result;
 };
 
-const getAllEventsIntoDB = async()=>{
-    const result = await pool.query(`
-        SELECT 
-        events.*,
-        json_build_object(
-            'id', users.id,
-            'name', users.name,
-            'email', users.email
-        ) AS organizer
-         FROM events
-         JOIN users ON events.organizer_id = users.id
-        `,);
+const getAllEventsIntoDB = async () => {
+  const result = await pool.query(`
+        SELECT * FROM events
+        ORDER BY created_at DESC
+    `);
 
-    return result;
-}
+  return result;
+};
 
 const getSingleEventFromDB = async(id: string)=>{
     const result = await pool.query(`
@@ -132,12 +116,68 @@ const getSingleEventFromDB = async(id: string)=>{
     return result;
 }
 
+
+const getConfirmedTicketsFromDB = async (id: string) => {
+  const result = await pool.query(
+    `
+        SELECT COALESCE(SUM(tickets_booked), 0) AS tickets_sold
+        FROM bookings
+        WHERE event_id = $1
+        AND status = 'confirmed'
+        `,
+    [id],
+  );
+
+  return Number(result.rows[0].tickets_sold);
+};
+
+
+// const updateEventIntoDB = async (
+//   payload: IUpdateEvent,
+//   id: string,
+// ) => {
+//   const { title, description, category, date, location, total_seats, price } =
+//     payload;
+//   const result = await pool.query(
+//     `
+//         UPDATE events
+//         SET
+//         title = COALESCE($1, title),
+//         description = COALESCE($2, description),
+//         category = COALESCE($3, category),
+//         date = COALESCE($4, date),
+//         location = COALESCE($5, location),
+//         total_seats = COALESCE($6, total_seats),
+//         available_seats = available_seats + 
+//         (COALESCE($6, total_seats) - total_seats),
+//         price = COALESCE($7, price),
+//         updated_at = NOW()
+
+//         WHERE id=$8
+//         RETURNING *
+//         `,
+//     [
+//       title ?? null,
+//       description ?? null,
+//       category ?? null,
+//       date ?? null,
+//       location ?? null,
+//       total_seats ?? null,
+//       price ?? null,
+//       id,
+//     ],
+//   );
+//   return result;
+// };
+
 const updateEventIntoDB = async (
   payload: IUpdateEvent,
   id: string,
+  tickets_sold: number,
 ) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
+
   const result = await pool.query(
     `
         UPDATE events
@@ -147,13 +187,15 @@ const updateEventIntoDB = async (
         category = COALESCE($3, category),
         date = COALESCE($4, date),
         location = COALESCE($5, location),
-        total_seats = COALESCE($6, total_seats),
-        available_seats = available_seats + 
-        (COALESCE($6, total_seats) - total_seats),
+        total_seats = COALESCE($6::INT, total_seats),
+        available_seats = CASE
+            WHEN $6::INT IS NOT NULL THEN $6::INT - $9::INT
+            ELSE available_seats
+        END,
         price = COALESCE($7, price),
         updated_at = NOW()
 
-        WHERE id=$8
+        WHERE id = $8
         RETURNING *
         `,
     [
@@ -165,11 +207,12 @@ const updateEventIntoDB = async (
       total_seats ?? null,
       price ?? null,
       id,
+      tickets_sold,
     ],
   );
+
   return result;
 };
-
 
 const deleteEventFromDB = async(id: string)=>{
     const result = await pool.query(`
@@ -185,5 +228,6 @@ export const eventService = {
   getAllEventsIntoDB,
   getSingleEventFromDB,
   updateEventIntoDB,
-  deleteEventFromDB
+  deleteEventFromDB,
+  getConfirmedTicketsFromDB,
 };

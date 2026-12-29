@@ -29,17 +29,15 @@ const loginUserIntoDB = async(payload: {email: string, password: string})=>{
 
   const jwtPayload = {
     id: user.rows[0].id,
-    name: user.rows[0].name,
-    email: user.rows[0].email,
     role: user.rows[0].role,
   }
   const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
-    expiresIn: "1h",
+    expiresIn: config.jwt_expires_in,
   });
 
 
   const refreshToken = jwt.sign(jwtPayload, config.refresh_secret, {
-    expiresIn: "10d",
+    expiresIn: config.jwt_refresh_expires_in,
   });
 
   const justData = {
@@ -64,13 +62,13 @@ const generateAccessToken = async(token: string)=>{
 
     const user = await pool.query(
       `
-        SELECT * FROM users WHERE email=$1
+        SELECT * FROM users WHERE id=$1
         
         `,
-      [decode.email],
+      [decode.id],
     );
 
-    console.log(user.rows[0]);
+    // console.log(user.rows[0]);
 
     if (user.rowCount === 0) {
       throw new Error("User not found");
@@ -78,12 +76,10 @@ const generateAccessToken = async(token: string)=>{
 
     const jwtPayload = {
       id: user.rows[0].id,
-      name: user.rows[0].name,
-      email: user.rows[0].email,
       role: user.rows[0].role,
     };
     const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
-      expiresIn: "1h",
+      expiresIn: config.jwt_expires_in,
     });
     return {accessToken};
 }

@@ -5,7 +5,7 @@ import { bookingService } from "./bookings.service";
 const createBooking = async (req: Request, res: Response) => {
   try {
     const attendee_id = req.user!.id;
-    const { event_id, tickets_booked } = req.body;
+    const { event_id, tickets_booked } = req.body ?? {};
 
     if (
       !Number.isInteger(event_id) ||
@@ -60,7 +60,21 @@ const createBooking = async (req: Request, res: Response) => {
       return;
     }
 
-    const total_price = Number(event.price) * tickets_booked;
+    const total_price = Number(
+      (Number(event.price) * tickets_booked).toFixed(2),
+    );
+
+    if (
+      !Number.isFinite(total_price) ||
+      total_price < 0 ||
+      total_price > 99999999.99
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid total booking price",
+      });
+      return;
+    }
 
     const seatResult = await bookingService.decreaseAvailableSeats(
       event_id,
@@ -98,16 +112,17 @@ const createBooking = async (req: Request, res: Response) => {
 const getUserBookings = async (req: Request, res: Response) => {
   try {
     const attendee_id = req.user!.id;
+    console.log("Authenticated user ID:", attendee_id);
 
     const result = await bookingService.getUserBookingsFromDB(attendee_id);
-
+    console.log("Retrieved bookings:", result.rows);
     res.status(200).json({
       success: true,
       message: "Bookings retrieved successfully",
       data: result.rows,
     });
   } catch (error: any) {
-    //   console.log(error);
+      console.log(error);
 
     res.status(500).json({
       success: false,
@@ -133,9 +148,7 @@ const cancelBooking = async (req: Request, res: Response) => {
       return;
     }
 
-    const bookingResult = await bookingService.getSingleBookingFromDB(
-      Number(id).toString(),
-    );
+    const bookingResult = await bookingService.getSingleBookingFromDB(id as string);
 
     if (bookingResult.rowCount === 0) {
       res.status(404).json({
@@ -183,9 +196,7 @@ const cancelBooking = async (req: Request, res: Response) => {
       return;
     }
 
-    const result = await bookingService.cancelBookingFromDB(
-      Number(id).toString(),
-    );
+    const result = await bookingService.cancelBookingFromDB(id as string);
 
     if (result.rowCount === 0) {
       res.status(409).json({
