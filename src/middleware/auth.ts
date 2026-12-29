@@ -23,7 +23,7 @@ const auth = (...roles: Role[]) => {
         });
         return;
       }
-      console.log(req.headers.authorization);
+    //   console.log(req.headers.authorization);
 
       const decode = jwt.verify(
         token as string,

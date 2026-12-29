@@ -146,3 +146,143 @@ Method : DELETE | URL : /api/v1/events/1 | Time : 1798432573680
 Method : DELETE | URL : /api/v1/events/7 | Time : 1798432584588
 
 Method : GET | URL : /api/v1/events/7 | Time : 1798432594409
+
+Method : GET | URL : /api/v1/events/5 | Time : 1798483929054
+
+Method : GET | URL : /api/v1/bookings | Time : 1798489092808
+
+Method : POST | URL : /api/v1/bookings | Time : 1798489112628
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798489150361
+
+Method : POST | URL : /api/v1/bookings | Time : 1798489164922
+
+Method : POST | URL : /api/v1/bookings | Time : 1798489198320
+
+Method : POST | URL : /api/v1/bookings | Time : 1798489343293
+
+Method : POST | URL : /api/v1/bookings | Time : 1798489483367
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798489627522
+
+Method : POST | URL : /api/v1/events | Time : 1798489667094
+
+Method : POST | URL : /api/v1/events | Time : 1798489696983
+
+Method : POST | URL : /api/v1/events | Time : 1798489710550
+
+Method : POST | URL : /api/v1/events | Time : 1798489720815
+
+Method : POST | URL : /api/v1/bookings | Time : 1798489766431
+
+Method : GET | URL : /api/v1/bookings | Time : 1798493656293
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798493677452
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798493701820
+
+Method : GET | URL : /api/v1/bookings | Time : 1798493734171
+
+Method : POST | URL : /api/v1/bookings | Time : 1798493778562
+
+Method : GET | URL : /api/v1/bookings | Time : 1798493790769
+
+Method : GET | URL : /api/v1/events | Time : 1798494290573
+
+Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1798494529676
+
+Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1798494572775
+
+Method : PATCH | URL : /api/v1/bookings/1/cancel | Time : 1798494580622
+
+Method : GET | URL : /api/v1/bookings | Time : 1798494599587
+
+Method : POST | URL : /api/v1/users | Time : 1798494732465
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798494824728
+
+Method : POST | URL : /api/v1/bookings | Time : 1798494967429
+
+Method : POST | URL : /api/v1/bookings | Time : 1798494986587
+
+Method : POST | URL : /api/v1/users | Time : 1798495088026
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798495098625
+
+Method : PATCH | URL : /api/v1/bookings/9/cancel | Time : 1798495121591
+
+Method : GET | URL : /api/v1/bookings | Time : 1798495147557
+
+Method : POST | URL : /api/v1/bookings | Time : 1798495197351
+
+Method : GET | URL : /api/v1/bookings | Time : 1798495213151
+
+Method : GET | URL : /api/v1/bookings | Time : 1798495252230
+
+Method : PATCH | URL : /api/v1/bookings/10/cancel | Time : 1798495552220
+
+Method : POST | URL : /api/v1/bookings | Time : 1798495597423
+
+Method : GET | URL : /api/v1/bookings | Time : 1798495613541
+
+Method : POST | URL : /api/v1/bookings | Time : 1798495643121
+
+Method : GET | URL : /api/v1/bookings | Time : 1798495656480
+
+Method : PATCH | URL : /api/v1/bookings/6/cancel | Time : 1798495691692
+
+Method : GET | URL : /api/v1/bookings | Time : 1798495715379
+
+Method : POST | URL : /api/v1/bookings | Time : 1798495813842
+
+Method : GET | URL : /api/v1/bookings | Time : 1798495822595
+
+Method : GET | URL : /api/v1/bookings | Time : 1798498306130
+
+Method : GET | URL : /api/v1/bookings | Time : 1798498317323
+
+Method : GET | URL : /api/v1/bookings | Time : 1798498363217
+
+Method : GET | URL : /api/v1/users | Time : 1798498399695
+
+Method : GET | URL : /api/v1/users | Time : 1798498414600
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798499695914
+
+Method : POST | URL : /api/v1/auth/loginh | Time : 1798499964653
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798499977963
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798500431985
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798500885366
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798500942978
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798501035213
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798501912509
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798502577703
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798502688555
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798502758923
+
+Method : GET | URL : /api/v1/auth/refresh-token | Time : 1798502805953
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798502812582
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798504924192
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798504964144
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798505092477
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798505159663
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798505251316
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798505277850
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798505294082

@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { pool } from "../../db";
-import  jwt  from "jsonwebtoken";
+import  jwt, { JwtPayload }  from "jsonwebtoken";
 import config from "../../../config";
 
 const loginUserIntoDB = async(payload: {email: string, password: string})=>{
@@ -34,7 +34,12 @@ const loginUserIntoDB = async(payload: {email: string, password: string})=>{
     role: user.rows[0].role,
   }
   const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
-    expiresIn: "1d",
+    expiresIn: "1h",
+  });
+
+
+  const refreshToken = jwt.sign(jwtPayload, config.refresh_secret, {
+    expiresIn: "10d",
   });
 
   const justData = {
@@ -46,10 +51,44 @@ const loginUserIntoDB = async(payload: {email: string, password: string})=>{
     updated_at: user.rows[0].updated_at
   }
 
-  return  {accessToken , justData};
+  return { accessToken, refreshToken, justData };
   
 }
 
-export const authService = {
-    loginUserIntoDB,
+const generateAccessToken = async(token: string)=>{
+    if (!token) {
+      throw new Error("Unauthorized Access");
+    }
+
+    const decode = jwt.verify(token as string, config.refresh_secret) as JwtPayload;
+
+    const user = await pool.query(
+      `
+        SELECT * FROM users WHERE email=$1
+        
+        `,
+      [decode.email],
+    );
+
+    console.log(user.rows[0]);
+
+    if (user.rowCount === 0) {
+      throw new Error("User not found");
+    }
+
+    const jwtPayload = {
+      id: user.rows[0].id,
+      name: user.rows[0].name,
+      email: user.rows[0].email,
+      role: user.rows[0].role,
+    };
+    const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
+      expiresIn: "1h",
+    });
+    return {accessToken};
 }
+
+export const authService = {
+  loginUserIntoDB,
+  generateAccessToken,
+};
