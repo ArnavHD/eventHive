@@ -533,3 +533,11 @@ Method : PATCH | URL : /api/v1/bookings/16/cancel | Time : 1798595278345
 Method : GET | URL : /api/v1/events | Time : 1798595366459
 
 Method : GET | URL : /api/v1/events/1 | Time : 1798595456815
+
+Method : POST | URL : /api/v1/auth/login | Time : 1798597672352
+
+Method : POST | URL : /api/v1/events | Time : 1798597716556
+
+Method : DELETE | URL : /api/v1/events/16 | Time : 1798597863367
+
+Method : POST | URL : /api/v1/auth/refresh-token | Time : 1798598322877
