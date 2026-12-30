@@ -1,5 +1,6 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { eventService } from "./events.service";
+import AppError from "../../utils/AppError";
 
 // const createEvent = async(req: Request, res: Response)=>{
 //     try {
@@ -39,7 +40,7 @@ import { eventService } from "./events.service";
 //   }
 // };
 
-const createEvent = async (req: Request, res: Response) => {
+const createEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const organizer_id = req.user!.id;
 
@@ -66,11 +67,7 @@ const createEvent = async (req: Request, res: Response) => {
       price < 0 ||
       price > 99999999.99
     ) {
-      res.status(400).json({
-        success: false,
-        message: "Validation Error",
-      });
-      return;
+      throw new AppError(400, "Validation Error");
     }
 
     const result = await eventService.createEventIntoDB(req.body, organizer_id);
@@ -90,20 +87,16 @@ const createEvent = async (req: Request, res: Response) => {
   }
 };
 
-const getAllEvents = async(req: Request, res: Response)=>{
+const getAllEvents = async(req: Request, res: Response, next: NextFunction)=>{
     try {
         const result = await eventService.getAllEventsIntoDB();
         res.status(200).json({
           success: true,
-          message: "Events Retrived Successfully",
+          message: "Events retrived successfully",
           data: result.rows,
         });
     } catch (error: any) {
-      console.log(error);
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    }); 
+      next(error);
 }
 }
 
@@ -113,16 +106,12 @@ const getSingleEvent = async (req: Request, res: Response) => {
     const result = await eventService.getSingleEventFromDB(id as string);
 
     if (result.rowCount === 0) {
-      res.status(404).json({
-        success: false,
-        message: "Event not found..",
-      });
-      return;
+      throw new AppError(404, "Event not found");
     }
 
     res.status(200).json({
       success: true,
-      message: "Events Retrived Successfully",
+      message: "Events retrived successfully",
       data: result.rows[0],
     });
   } catch (error: any) {
@@ -160,7 +149,8 @@ const getSingleEvent = async (req: Request, res: Response) => {
 //   }
 // };
 
-const updateEvents = async(req: Request, res: Response)=>{
+const updateEvents = async(req: Request, res: Response, next: NextFunction
+)=>{
     try {
       const { id } = req.params;
       const organizer_id = req.user!.id;
@@ -168,19 +158,11 @@ const updateEvents = async(req: Request, res: Response)=>{
       const event = await eventService.getSingleEventFromDB(id as string);
 
       if (event.rowCount === 0) {
-        res.status(404).json({
-          success: false,
-          message: "Event not found",
-        });
-        return;
+        throw new AppError(404, "Event not found");
       }
 
       if (event.rows[0].organizer_id !== organizer_id) {
-        res.status(403).json({
-          success: false,
-          message: "Forbidden Access",
-        });
-        return;
+        throw new AppError(403, "Forbidden Access");
       }
 
 
@@ -203,11 +185,7 @@ const updateEvents = async(req: Request, res: Response)=>{
         total_seats == null &&
         price == null
       ) {
-        res.status(400).json({
-          success: false,
-          message: "At least one updatable field is required",
-        });
-        return;
+        throw new AppError(400, "At least one updatable field is required");
       }
 
       let tickets_sold = 0;
@@ -216,11 +194,7 @@ const updateEvents = async(req: Request, res: Response)=>{
         tickets_sold = await eventService.getConfirmedTicketsFromDB(id as string);
 
         if (total_seats < tickets_sold) {
-          res.status(400).json({
-            success: false,
-            message: "Total seats cannot be less than confirmed tickets sold",
-          });
-          return;
+           throw new AppError(400, "Total seats cannot be less than confirmed tickets sold",);
         }
       }
 
@@ -230,11 +204,7 @@ const updateEvents = async(req: Request, res: Response)=>{
         tickets_sold,
       );
       if (result.rowCount === 0) {
-        res.status(404).json({
-          success: false,
-          message: "Event not found",
-        });
-        return;
+        throw new AppError(404, "Event not found");
       }
       res.status(200).json({
         success: true,
@@ -242,14 +212,11 @@ const updateEvents = async(req: Request, res: Response)=>{
         data: result.rows[0],
       });
     } catch (error: any) {
-      res.status(500).json({
-        success: false,
-        message: "Internal Server Error",
-      });
+      next(error)
     }
 }
 
-const deleteEvent = async(req: Request, res: Response)=>{
+const deleteEvent = async(req: Request, res: Response, next: NextFunction)=>{
     try {
         const {id} = req.params;
         const organizer_id = req.user!.id;
@@ -257,39 +224,23 @@ const deleteEvent = async(req: Request, res: Response)=>{
         const event = await eventService.getSingleEventFromDB(id as string);
 
         if (event.rowCount === 0) {
-          res.status(404).json({
-            success: false,
-            message: "Event not found",
-          });
-          return;
+          throw new AppError(404, "Event not found");
         }
 
         if (event.rows[0].organizer_id !== organizer_id) {
-          res.status(403).json({
-            success: false,
-            message: "Forbidden Access",
-          });
-          return;
+            throw new AppError(403, "Forbidden Access");
         }
 
         const tickets_sold = await eventService.getConfirmedTicketsFromDB(id as string);
 
         if (tickets_sold > 0) {
-          res.status(400).json({
-            success: false,
-            message: "Cannot delete event with confirmed bookings",
-          });
-          return;
+          throw new AppError(400, "Cannot delete event with confirmed bookings",);
         }
 
         const result = await eventService.deleteEventFromDB(id as string);
 
         if (result.rowCount === 0) {
-          res.status(404).json({
-            success: false,
-            message: "Event not found",
-          });
-          return;
+          throw new AppError(404, "Event not found");
         }
 
         res.status(200).json({
@@ -297,11 +248,7 @@ const deleteEvent = async(req: Request, res: Response)=>{
           message: "Event Deleted Successfully..",
         });
     } catch (error: any) {
-      console.log(error);
-      res.status(500).json({
-        success: false,
-        message: "Internal Server Error",
-      });
+      next(error);
     }
 }
 

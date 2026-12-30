@@ -1,15 +1,12 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { userService } from "./user.service";
+import AppError from "../../utils/AppError";
 
-const createUser = async (req: Request, res: Response) => {
+const createUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { name, email, password, role } = req.body ?? {};
     if (role !== undefined && role !== "attendee" && role !== "organizer") {
-      res.status(400).json({
-        success: false,
-        message: "Invalid role",
-      });
-      return;
+      throw new AppError(400, "Invalid role");
     }
 
     const result = await userService.createUserIntoDB(req.body);
@@ -21,19 +18,13 @@ const createUser = async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     if (error.code === "23505") {
-      res.status(409).json({
-        success: false,
-        message: "Email already exists",
-      });
+      next(new AppError(409, "Email already exists"));
       return;
     }
 
     console.log(error);
 
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    next(error);
   }
 };
 

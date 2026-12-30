@@ -1,9 +1,23 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { authService } from "./auth.service";
+import AppError from "../../utils/AppError";
 
-const loginUser = async(req: Request, res: Response)=>{
+const loginUser = async(req: Request, res: Response, next: NextFunction)=>{
 
     try {
+
+      const { email, password } = req.body ?? {};
+
+      if (
+        typeof email !== "string" ||
+        email.trim() === "" ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        typeof password !== "string" ||
+        password.trim() === ""
+      ) {
+        throw new AppError(400, "Validation Error");
+      }
+      
       const result = await authService.loginUserIntoDB(req.body);
 
       const { refreshToken } = result;
@@ -32,25 +46,27 @@ const loginUser = async(req: Request, res: Response)=>{
         },
       });
     } catch (error: any) {
-      if (error.message === "Invalid credentials") {
-        res.status(401).json({
-          success: false,
-          message: "Invalid credentials",
-        });
-        return;
-      }
+    //   if (error.message === "Invalid credentials") {
+    //     res.status(401).json({
+    //       success: false,
+    //       message: "Invalid credentials",
+    //     });
+    //     return;
+    //   }
 
-      console.log(error);
+    //   console.log(error);
 
-      res.status(500).json({
-        success: false,
-        message: "Internal Server Error",
-      });
+    //   res.status(500).json({
+    //     success: false,
+    //     message: "Internal Server Error",
+    //   });
+    // }
+    next(error);
     }
 
 }
 
-const generateToken = async (req: Request, res: Response) => {
+const generateToken = async (req: Request, res: Response, next: NextFunction) => {
   try {
     // console.log(req.cookies.refreshToken);
     const result = await authService.generateAccessToken(
@@ -70,19 +86,15 @@ const generateToken = async (req: Request, res: Response) => {
       error.message === "Unauthorized Access" ||
       error.message === "User not found"
     ) {
-      res.status(401).json({
-        success: false,
-        message: "Unauthorized Access",
-      });
+      // res.status(401).json({
+      //   success: false,
+      //   message: "Unauthorized Access",
+      // });
+      next(new AppError(401, "Unauthorized Access"));
       return;
     }
 
-    console.log(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    next(error);
   }
 };
 

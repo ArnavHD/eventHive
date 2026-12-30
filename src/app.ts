@@ -3,13 +3,14 @@ import dns from "node:dns";
 
 import net from "node:net";
 
-import { userRoute } from "./modules/users/user.route";
+// import { userRoute } from "./modules/users/user.route";
 import { eventsRoute } from "./modules/events/events.route";
 import { authRoute } from "./modules/auth/auth.route";
 import logger from "./middleware/logger";
 import { bookingsRoute } from "./modules/bookings/bookings.route";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import globalErrorHandler from "./middleware/globalErrorHandler";
 
 
 dns.setDefaultResultOrder("ipv4first");
@@ -39,14 +40,14 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 
-app.use("/api/v1/users", userRoute);
+// app.use("/api/v1/users", userRoute);
 app.use("/api/v1/events", eventsRoute);
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/bookings", bookingsRoute);
 
 
 // Global Error Handling Middleware
-
+app.use(globalErrorHandler);
 
 
 export default app;

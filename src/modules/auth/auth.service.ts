@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { pool } from "../../db";
 import  jwt, { JwtPayload }  from "jsonwebtoken";
 import config from "../../../config";
+import AppError from "../../utils/AppError";
 
 const loginUserIntoDB = async(payload: {email: string, password: string})=>{
   // check user exists or not
@@ -17,14 +18,14 @@ const loginUserIntoDB = async(payload: {email: string, password: string})=>{
   );
   // console.log(user.rows[0]);
   if (user.rowCount === 0) {
-    throw new Error("Invalid credentials");
+    throw new AppError(401, "Invalid credentials");
   }
 
   // check if the password match
   const matchPassword = await bcrypt.compare(password, user.rows[0].password);
 
   if (!matchPassword) {
-    throw new Error("Invalid credentials");
+    throw new AppError(401, "Invalid credentials");
   }
 
   const jwtPayload = {
@@ -55,7 +56,7 @@ const loginUserIntoDB = async(payload: {email: string, password: string})=>{
 
 const generateAccessToken = async(token: string)=>{
     if (!token) {
-      throw new Error("Unauthorized Access");
+      throw new AppError(401, "Invalid credentials");
     }
 
     const decode = jwt.verify(token as string, config.refresh_secret) as JwtPayload;
@@ -71,7 +72,7 @@ const generateAccessToken = async(token: string)=>{
     // console.log(user.rows[0]);
 
     if (user.rowCount === 0) {
-      throw new Error("User not found");
+      throw new AppError(401, "Unauthorized Access");
     }
 
     const jwtPayload = {

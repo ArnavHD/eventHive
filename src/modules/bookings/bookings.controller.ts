@@ -1,8 +1,9 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { eventService } from "../events/events.service";
 import { bookingService } from "./bookings.service";
+import AppError from "../../utils/AppError";
 
-const createBooking = async (req: Request, res: Response) => {
+const createBooking = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const attendee_id = req.user!.id;
     const { event_id, tickets_booked } = req.body ?? {};
@@ -15,11 +16,7 @@ const createBooking = async (req: Request, res: Response) => {
       tickets_booked <= 0 ||
       tickets_booked > 2147483647
     ) {
-      res.status(400).json({
-        success: false,
-        message: "Valid event_id and tickets_booked are required",
-      });
-      return;
+      throw new AppError(400, "Valid event_id and tickets_booked are required");
     }
 
     const eventResult = await eventService.getSingleEventFromDB(
@@ -27,37 +24,21 @@ const createBooking = async (req: Request, res: Response) => {
     );
 
     if (eventResult.rowCount === 0) {
-      res.status(404).json({
-        success: false,
-        message: "Event not found",
-      });
-      return;
+      throw new AppError(404, "Event not found");
     }
 
     const event = eventResult.rows[0];
 
     if (event.organizer_id === attendee_id) {
-      res.status(403).json({
-        success: false,
-        message: "Organizers cannot book their own events",
-      });
-      return;
+      throw new AppError(403, "Organizers cannot book their own events");
     }
 
     if (new Date(event.date) <= new Date()) {
-      res.status(400).json({
-        success: false,
-        message: "Event has already passed",
-      });
-      return;
+      throw new AppError(400, "Event has already passed");
     }
 
     if (event.available_seats < tickets_booked) {
-      res.status(400).json({
-        success: false,
-        message: "Insufficient available seats for this event",
-      });
-      return;
+      throw new AppError(400, "Insufficient available seats for this event");
     }
 
     const total_price = Number(
@@ -69,11 +50,7 @@ const createBooking = async (req: Request, res: Response) => {
       total_price < 0 ||
       total_price > 99999999.99
     ) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid total booking price",
-      });
-      return;
+      throw new AppError(400, "Invalid total booking price");
     }
 
     const seatResult = await bookingService.decreaseAvailableSeats(
@@ -82,11 +59,7 @@ const createBooking = async (req: Request, res: Response) => {
     );
 
     if (seatResult.rowCount === 0) {
-      res.status(400).json({
-        success: false,
-        message: "Insufficient available seats for this event",
-      });
-      return;
+      throw new AppError(400, "Insufficient available seats for this event");
     }
 
     const result = await bookingService.createBookingIntoDB(
@@ -101,15 +74,11 @@ const createBooking = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
-    console.log(error);
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    next(error);
   }
 };
 
-const getUserBookings = async (req: Request, res: Response) => {
+const getUserBookings = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const attendee_id = req.user!.id;
     console.log("Authenticated user ID:", attendee_id);
@@ -122,16 +91,11 @@ const getUserBookings = async (req: Request, res: Response) => {
       data: result.rows,
     });
   } catch (error: any) {
-      console.log(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+      next(error);
   }
 };
 
-const cancelBooking = async (req: Request, res: Response) => {
+const cancelBooking = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const attendee_id = req.user!.id;
@@ -141,39 +105,23 @@ const cancelBooking = async (req: Request, res: Response) => {
       Number(id) <= 0 ||
       Number(id) > 2147483647
     ) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid booking ID",
-      });
-      return;
+      throw new AppError(400, "Invalid booking ID");
     }
 
     const bookingResult = await bookingService.getSingleBookingFromDB(id as string);
 
     if (bookingResult.rowCount === 0) {
-      res.status(404).json({
-        success: false,
-        message: "Booking not found",
-      });
-      return;
+      throw new AppError(404, "Booking not found");
     }
 
     const booking = bookingResult.rows[0];
 
     if (booking.attendee_id !== attendee_id) {
-      res.status(403).json({
-        success: false,
-        message: "Forbidden Access",
-      });
-      return;
+      throw new AppError(403, "Forbidden Access");
     }
 
     if (booking.status === "cancelled") {
-      res.status(409).json({
-        success: false,
-        message: "Booking is already cancelled",
-      });
-      return;
+      throw new AppError(409, "Booking is already cancelled");
     }
 
     const eventResult = await eventService.getSingleEventFromDB(
@@ -181,29 +129,20 @@ const cancelBooking = async (req: Request, res: Response) => {
     );
 
     if (eventResult.rowCount === 0) {
-      res.status(404).json({
-        success: false,
-        message: "Event not found",
-      });
-      return;
+      throw new AppError(404, "Event not found");
     }
     const event = eventResult.rows[0];
     if (new Date(event.date) <= new Date()) {
-      res.status(400).json({
-        success: false,
-        message: "Cannot cancel booking after the event has started",
-      });
-      return;
+      throw new AppError(
+        400,
+        "Cannot cancel booking after the event has started",
+      );
     }
 
     const result = await bookingService.cancelBookingFromDB(id as string);
 
     if (result.rowCount === 0) {
-      res.status(409).json({
-        success: false,
-        message: "Booking is already cancelled or unavailable",
-      });
-      return;
+      throw new AppError(409, "Booking is already cancelled or unavailable");
     }
     const seatResult = await bookingService.increaseAvailableSeats(
       booking.event_id,
@@ -211,11 +150,7 @@ const cancelBooking = async (req: Request, res: Response) => {
     );
 
     if (seatResult.rowCount === 0) {
-      res.status(500).json({
-        success: false,
-        message: "Failed to restore available seats",
-      });
-      return;
+      throw new AppError(500, "Failed to restore available seats");
     }
 
     res.status(200).json({
@@ -224,12 +159,7 @@ const cancelBooking = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
-    console.log(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Internal Server Error",
-    });
+    next(error);
   }
 };
 

@@ -3,6 +3,7 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import config from "../../config";
 import { pool } from "../db";
 import { Role } from "../types";
+import AppError from "../utils/AppError";
 
 
 
@@ -17,11 +18,7 @@ const auth = (...roles: Role[]) => {
     try {
       let token = req.headers.authorization;
       if (!token) {
-        res.status(401).json({
-          success: false,
-          message: "Unauthorized Access",
-        });
-        return;
+         throw new AppError(401, "Unauthorized Access");
       }
       //   console.log(req.headers.authorization);
 
@@ -47,22 +44,14 @@ const auth = (...roles: Role[]) => {
       //   console.log(user.rows[0]);
 
       if (user.rowCount === 0) {
-        res.status(401).json({
-          success: false,
-          message: "Unauthorized Access",
-        });
-        return;
+        throw new AppError(401, "Unauthorized Access");
       }
 
       // roles = ["organizer", "attendee"]
       // user.role= "organizer";
 
       if (roles.length && !roles.includes(user.rows[0].role)) {
-        res.status(403).json({
-          success: false,
-          message: "Forbidden Access",
-        });
-        return;
+        throw new AppError(403, "Forbidden Access");
       }
       // console.log(req)  req: {body: "", user: ""}
 
@@ -76,19 +65,13 @@ const auth = (...roles: Role[]) => {
         error.name === "TokenExpiredError" ||
         error.name === "NotBeforeError"
       ) {
-        res.status(401).json({
-          success: false,
-          message: "Unauthorized Access",
-        });
+        next(new AppError(401, "Unauthorized Access"));
         return;
       }
 
       console.log(error);
 
-      res.status(500).json({
-        success: false,
-        message: "Internal Server Error",
-      });
+      next(error);
     }
   };
 };
